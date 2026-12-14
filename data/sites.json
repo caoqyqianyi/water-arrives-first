@@ -1,0 +1,60 @@
+{
+ "sites": [
+  {
+   "id": "mohenjodaro",
+   "qid": "Q5725",
+   "name": "Mohenjo-daro",
+   "short": "Mohenjo-daro",
+   "country": "Pakistan",
+   "lon": 68.1386,
+   "lat": 27.3294,
+   "event": "Indus monsoon floods, Aug–Sep 2022",
+   "idx": null,
+   "arch": null,
+   "chapter": "https://caoqyqianyi.github.io/heritage-sentinel/#site-mohenjodaro",
+   "screened": false
+  },
+  {
+   "id": "chanchan",
+   "qid": "Q277540",
+   "name": "Chan Chan",
+   "short": "Chan Chan",
+   "country": "Peru",
+   "lon": -79.0747,
+   "lat": -8.1053,
+   "event": "El Niño Costero, Mar 2017",
+   "idx": 65.1,
+   "arch": "Coastal lowland",
+   "chapter": "https://caoqyqianyi.github.io/heritage-sentinel/#site-chanchan",
+   "screened": true
+  },
+  {
+   "id": "timbuktu",
+   "qid": "Q9427",
+   "name": "Timbuktu",
+   "short": "Timbuktu",
+   "country": "Mali",
+   "lon": -3.0053,
+   "lat": 16.7733,
+   "event": "Niger flood, Sep 2023",
+   "idx": 0.0,
+   "arch": "Coastal lowland",
+   "chapter": "https://caoqyqianyi.github.io/heritage-sentinel/#site-timbuktu",
+   "screened": true
+  },
+  {
+   "id": "djenne",
+   "qid": "Q15278644",
+   "name": "Djenné",
+   "short": "Djenné",
+   "country": "Mali",
+   "lon": -4.5553,
+   "lat": 13.9061,
+   "event": "Bani flood, Sep 2023",
+   "idx": 0.0,
+   "arch": "Coastal lowland",
+   "chapter": "https://caoqyqianyi.github.io/heritage-sentinel/#site-djenne",
+   "screened": true
+  }
+ ]
+}

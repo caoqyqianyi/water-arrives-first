@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where the water will arrive first — an exposure screen for World Heritage</title>
+<meta name="description" content="A first-order exposure screen over 1,114 World Heritage properties, built from three open proxies: distance to the coast, distance to a major river, and ground elevation.">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="Where the water will arrive first">
+<meta property="og:description" content="An exposure screen for 1,114 World Heritage properties, from three open proxies. No tiles, no map library — an Equal Earth projection drawn on one canvas.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://caoqyqianyi.github.io/water-arrives-first/">
+<link rel="canonical" href="https://caoqyqianyi.github.io/water-arrives-first/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ffffff'/%3E%3Ccircle cx='16' cy='15' r='9' fill='none' stroke='%23a4542a' stroke-width='1.2'/%3E%3Cpath d='M6 20c4-3 7 3 11 0s5 1 8-1' fill='none' stroke='%231f6f8b' stroke-width='1.8'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/inter-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/app.css?v=20261214b">
+</head>
+<body>
+
+<!-- ================================================================ top bar -->
+<header class="bar">
+  <a class="bar-back" href="https://caoqyqianyi.github.io/heritage-sentinel/" title="Back to Heritage Sentinel">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M14 8H3M7 4L3 8l4 4"/></svg>
+    <span>Heritage Sentinel</span>
+  </a>
+
+  <div class="bar-title">
+    <h1>Where the water will arrive first</h1>
+    <p>An exposure screen over <span id="n-total">1,114</span> World Heritage properties, from three open proxies</p>
+  </div>
+
+  <div class="bar-actions">
+    <button class="ghost" id="btn-method" type="button">Data &amp; method</button>
+    <a class="ghost" href="data/atlas.json" download>atlas.json</a>
+  </div>
+</header>
+
+<!-- ================================================================== shell -->
+<main class="shell">
+
+  <!-- ------------------------------------------------------------- filters -->
+  <aside class="rail" aria-label="Filters">
+    <div class="block">
+      <label class="cap" for="q">Search</label>
+      <input id="q" class="search" type="search" placeholder="Property or country" autocomplete="off" spellcheck="false">
+    </div>
+
+    <div class="block">
+      <p class="cap">Exposure archetype</p>
+      <div id="facets" class="facets"></div>
+    </div>
+
+    <div class="block">
+      <label class="cap" for="min">Minimum index</label>
+      <div class="range-row">
+        <input id="min" type="range" min="0" max="90" step="5" value="0" aria-describedby="min-val">
+        <output id="min-val" class="num">0</output>
+      </div>
+    </div>
+
+    <div class="block block-count">
+      <p class="cap">Visible</p>
+      <p class="count num" id="count">—</p>
+      <p class="count-note" id="count-note">of 1,114 properties</p>
+    </div>
+
+    <div class="block">
+      <p class="cap">Instrumented</p>
+      <div id="pinned" class="pinned"></div>
+      <p class="fine">Four properties with a full satellite chapter. Click to fly.</p>
+    </div>
+
+    <div class="block block-fine">
+      <p class="cap">Reading the map</p>
+      <p class="fine">
+        Dot <b>size</b> is the exposure index, dot <b>colour</b> the archetype the three proxies
+        resolve to. Click a property for its profile; scroll to zoom, drag to pan.
+      </p>
+    </div>
+  </aside>
+
+  <!-- ---------------------------------------------------------------- stage -->
+  <section class="stage" id="stage" aria-label="Exposure map">
+    <canvas id="map"></canvas>
+
+    <svg class="compass" viewBox="0 0 64 64" aria-hidden="true">
+      <circle cx="32" cy="32" r="22" fill="rgba(255,255,255,.72)" stroke="rgba(16,32,38,.22)" stroke-width=".9"/>
+      <path d="M32 10l4.6 18.4L32 25.6 27.4 28.4z" fill="#a4542a"/>
+      <path d="M32 54l-4.6-18.4L32 38.4l4.6-2.8z" fill="rgba(16,32,38,.22)"/>
+      <text x="32" y="7" text-anchor="middle" font-size="7" fill="rgba(16,32,38,.6)" font-family="Inter, sans-serif" font-weight="600">N</text>
+    </svg>
+
+    <div class="stage-meta">
+      <span>Equal Earth graticule</span>
+      <span id="scale" class="num">— km</span>
+    </div>
+
+    <div class="legend" aria-hidden="true">
+      <span class="cap">Index</span>
+      <span class="legend-row">
+        <i style="--d:4px"></i><b>1</b>
+        <i style="--d:6px"></i><b>30</b>
+        <i style="--d:8.5px"></i><b>65</b>
+        <i style="--d:11px"></i><b>100</b>
+      </span>
+    </div>
+
+    <p class="hint" id="hint">Click a property · scroll to zoom · drag to pan</p>
+
+    <div class="tip" id="tip" role="status" aria-live="polite"></div>
+  </section>
+
+  <!-- ----------------------------------------------------------------- side -->
+  <aside class="side" aria-label="Property profile">
+    <div class="side-idle" id="idle">
+      <p class="side-lead">Nothing selected.</p>
+      <p class="side-body">
+        Every dot is a property. The index behind its size is built from three static proxies, and
+        it is a triage layer — it says <b>look here first</b>, never <b>this will flood</b>.
+      </p>
+
+      <div class="side-head">
+        <p class="cap">Highest index in the current view</p>
+        <ol class="toplist" id="toplist"></ol>
+      </div>
+
+      <div class="side-head">
+        <p class="cap">Archetypes in the current view</p>
+        <div class="archlist" id="archlist"></div>
+      </div>
+
+      <p class="caveat">
+        Where the screen is thin: elevation is 0 m for 375 properties in the source raster sampling,
+        and 513 sit at the 900 km cap on river distance. Those two limits flatten the index toward
+        zero rather than flagging missing data.
+      </p>
+    </div>
+
+    <div class="detail" id="detail" hidden></div>
+
+    <div class="side-foot" id="side-foot" hidden>
+      <button class="share" id="share" type="button">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6.5 9.5l3-3M6.5 5.5h-2a2 2 0 10 0 4v3a2 2 0 002 2h5a2 2 0 002-2v-2M9.5 3.5h3v3"/></svg>
+        <span id="share-label">Copy link to this property</span>
+      </button>
+    </div>
+  </aside>
+</main>
+
+<!-- ================================================================ table -->
+<section class="strip" id="strip" data-open="false" aria-label="The screen as a table">
+  <header class="strip-bar">
+    <button class="strip-toggle" id="strip-toggle" type="button" aria-expanded="false" aria-controls="tablewrap">
+      <svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 10l3-3 3 3"/></svg>
+      <span>The screen as a table</span>
+      <span class="strip-count num" id="strip-count">1,114 rows</span>
+    </button>
+    <div class="strip-actions">
+      <button class="ghost sm" id="exp-csv" type="button">CSV</button>
+      <button class="ghost sm" id="exp-geojson" type="button">GeoJSON</button>
+    </div>
+  </header>
+
+  <div class="tablewrap" id="tablewrap" hidden>
+    <table class="table">
+      <thead>
+        <tr>
+          <th class="sortable" data-k="name" scope="col">Property</th>
+          <th class="sortable" data-k="country" scope="col">Country</th>
+          <th class="sortable num-col" data-k="idx" scope="col">Index</th>
+          <th class="sortable num-col" data-k="elev" scope="col">Elev.</th>
+          <th class="sortable num-col" data-k="d_coast" scope="col">To coast</th>
+          <th class="sortable num-col" data-k="d_river" scope="col">To river</th>
+          <th class="sortable" data-k="arch" scope="col">Archetype</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <p class="table-note" id="table-note"></p>
+  </div>
+</section>
+
+<!-- ============================================================== method -->
+<dialog class="sheet" id="sheet">
+  <form method="dialog" class="sheet-inner">
+    <button class="sheet-x" value="close" aria-label="Close">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+    </button>
+    <h2>What this screen is, and what it is not</h2>
+
+    <p>
+      The map holds <b>1,114 World Heritage properties</b> — every item returned by a Wikidata query
+      for <code>P1435 = Q9259</code> that also has coordinates. That is a derived inventory, not the
+      official List: 1,223 records were returned and 109 had no usable point.
+    </p>
+
+    <h3>The index</h3>
+    <p>
+      Three static proxies, each normalised to 0–100 and combined:
+      distance to the coastline (Natural Earth 1:110m), distance to the nearest major river
+      (Natural Earth rivers, capped at 900 km), and ground elevation
+      (Copernicus DEM GLO-30, sampled at the property point). Distance to the sea is what decides
+      surge and sea-level-rise exposure; river distance is what decides fluvial exposure; elevation
+      is what decides whether either reaches the fabric.
+    </p>
+
+    <h3>The archetypes</h3>
+    <p>
+      A Gaussian mixture over those three numbers sorts the inventory into five groups — coastal
+      lowland, riverine floodplain, coastal hinterland, low inland basin, upland interior. They are
+      descriptive clusters, not administrative categories.
+    </p>
+
+    <h3>Where it is thin</h3>
+    <ul>
+      <li>No hazard frequency, no return period, no defences, no exposure of people or fabric.</li>
+      <li>375 properties sample 0 m elevation and 513 sit at the 900 km river cap; both push the
+        index down rather than marking the value missing.</li>
+      <li>Mohenjo-daro, which floods in the record, is absent from the source inventory — a gap in
+        Wikidata coverage, not a clean result. Its marker says so.</li>
+      <li>Country labels follow the source; boundaries are Natural Earth, drawn for reading, not
+        for sovereignty.</li>
+    </ul>
+
+    <h3>How it is drawn</h3>
+    <p>
+      Equal Earth projection (Šavrič, Patterson &amp; Jenny, 2018), computed in the page. Coastlines
+      are shipped as one 60 KB JSON of rings and drawn on a single canvas — no tile server, no map
+      library, no network calls after load. The four diamonds are the properties with a full
+      satellite comparison and a three.js terrain model in the
+      <a href="https://caoqyqianyi.github.io/heritage-sentinel/" target="_blank" rel="noopener">parent project</a>.
+    </p>
+
+    <p class="sheet-foot">
+      Sources: Wikidata (QLever) · Natural Earth · Copernicus DEM GLO-30.
+      Index model: <code>pipeline/03_risk_screen.py</code>.
+    </p>
+  </form>
+</dialog>
+
+<footer class="foot">
+  <span>Built by Qianyi Cao · data CC-BY, code MIT</span>
+  <span>No trackers, no tiles, no map library</span>
+</footer>
+
+<script type="module" src="assets/js/app.js?v=20261214b"></script>
+</body>
+</html>
